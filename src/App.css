@@ -140,6 +140,33 @@ body {
   animation: fadeInUp 0.8s ease 0.4s both;
 }
 
+.genre-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.genre-button {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.genre-button:hover,
+.genre-button.active {
+  background: #ff6b00;
+  border-color: #ff6b00;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
 .search-input {
   flex: 1;
   padding: 14px 20px;
@@ -357,7 +384,7 @@ body {
 }
 
 .modal-close:hover {
-  color: #e50914;
+  color: #ff6b00;
   transform: rotate(90deg);
 }
 
@@ -523,7 +550,7 @@ body {
     font-size: 16px;
   }
 
-  .netflix-search {
+  .akt-search {
     flex-direction: column;
   }
 
@@ -544,7 +571,7 @@ body {
     padding: 10px;
   }
 
-  .netflix-modal {
+  .akt-modal {
     max-height: 95vh;
   }
 

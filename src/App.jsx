@@ -1,23 +1,28 @@
-﻿import { useState } from "react";
+﻿import { useState, useEffect } from "react";
 import "./App.css";
 
 const API_KEY = "3b176d7e";
+const DEFAULT_QUERY = "action";
 
 function App() {
   const [query, setQuery] = useState("");
   const [movies, setMovies] = useState([]);
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [error, setError] = useState("");
+  const [activeGenre, setActiveGenre] = useState("Action");
+  const genres = ["Action", "Drama", "Comedy", "Thriller", "Romance", "Sci-Fi"];
 
   // 🔍 Fetch movies
-  const searchMovies = async () => {
-    if (!query) return;
+  const searchMovies = async (searchQuery = query, genreSearch = false) => {
+    const term = searchQuery.trim();
+    if (!term) return;
 
     try {
       setError("");
+      setQuery(term);
 
       const res = await fetch(
-        `https://www.omdbapi.com/?apikey=${API_KEY}&s=${query}`
+        `https://www.omdbapi.com/?apikey=${API_KEY}&s=${encodeURIComponent(term)}`
       );
 
       const data = await res.json();
@@ -27,9 +32,11 @@ function App() {
         setMovies([]);
       } else {
         setMovies(data.Search);
+        setActiveGenre(genreSearch ? term : "");
       }
     } catch (err) {
       setError("Network error. Please check your connection.");
+      setMovies([]);
     }
   };
 
@@ -41,6 +48,16 @@ function App() {
     const data = await res.json();
     setSelectedMovie(data);
   };
+
+  const selectGenre = (genre) => {
+    setActiveGenre(genre);
+    setQuery(genre);
+    searchMovies(genre, true);
+  };
+
+  useEffect(() => {
+    searchMovies(DEFAULT_QUERY, true);
+  }, []);
 
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
@@ -75,10 +92,22 @@ function App() {
               placeholder="Search for movies, shows, people..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              onKeyPress={handleKeyPress}
+              onKeyDown={handleKeyPress}
               className="search-input"
             />
-            <button onClick={searchMovies} className="search-button">Search</button>
+            <button onClick={() => searchMovies()} className="search-button">Search</button>
+          </div>
+
+          <div className="genre-bar">
+            {genres.map((genre) => (
+              <button
+                key={genre}
+                className={`genre-button ${activeGenre === genre ? "active" : ""}`}
+                onClick={() => selectGenre(genre)}
+              >
+                {genre}
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -89,7 +118,9 @@ function App() {
       {/* 🎥 Movie Results Section */}
       {movies.length > 0 && (
         <div className="results-section">
-          <h2 className="section-title">Search Results</h2>
+          <h2 className="section-title">
+            {activeGenre ? `${activeGenre} Movies` : query ? `Results for "${query}"` : "Search Results"}
+          </h2>
           <div className="movies-container">
             {movies.map((movie) => (
               <div
